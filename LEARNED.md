@@ -94,3 +94,23 @@ Command on gpu34: `python -m slm.sft --inspect`, then `python -m slm.sft`, then 
 | wrap_index | heldout | fail → fail | 7/16 → 7/16 |
 
 Reading: SFT on 21 self-generated successes fixed the train-task failure mode (dropping quote characters). It did not move the held-out task. After SFT, `wrap_index` greedy produces the same `return n + (i % n)` code as the baseline. Four tasks with one held out show integration, not generalization.
+
+## Part 6: GRPO (28 November 2026, done)
+
+Commands on gpu34: `python -m slm.grpo --inspect`, then `python -m slm.grpo --max-steps 60`, then `python -m slm.evaluate --stage after_grpo --adapter checkpoints/grpo`. Evidence: [results/grpo_inspect.json](results/grpo_inspect.json), [results/grpo_log.json](results/grpo_log.json), [results/after_grpo.json](results/after_grpo.json), and `after_grpo` in [results/metrics.json](results/metrics.json).
+
+- This was online GRPO. Every step, TRL 1.19 `GRPOTrainer` sampled a fresh group of 8 completions for one train prompt from the current policy. `score_patch` scored each parsed action. Nothing was replayed from `data/rollouts.jsonl`.
+- It started from the SFT adapter, which stayed trainable. The KL reference was a frozen copy of that adapter (`ref`, asserted frozen). Settings: `loss_type="grpo"` (set explicitly, because TRL 1.19 defaults to `dapo`), beta 0.04, eps 0.2, `scale_rewards="group"`, lr 1e-5 constant, 60 steps, batch 4 × 2 accumulation = one group of 8 per optimizer step, dropout off. Effective sampling was T 1.0, top_p 1.0, top_k 0, repetition_penalty 1.0, up to 512 new tokens.
+- The inspect before training (one group of 8 per train task) gave clamp 8/8 and unique 8/8 (zero std) and csv 5/8.
+- Run: 460 s, 7.4 s per step, peak 6.38 GiB. No OOM, so the 3B fallback was not used. 480 completions were scored with mean reward 0.992, 0 parse failures, and 0 timeouts. Mean completion length was 64 tokens, and none was clipped. KL to SFT averaged 0.0007 (max 0.0067).
+- **56 of 60 groups (93%) had equal rewards, so they had zero advantage.** Only steps 3, 4, 9, and 42 had a nonzero gradient. All four were `split_csv_line` groups with 7/8 success. The SFT policy already solved the train tasks, so GRPO received almost no reward signal. The fix is harder or more varied train tasks (see the README), not more steps.
+
+| stage | greedy train | greedy heldout | sampled train | sampled heldout |
+|---|---|---|---|---|
+| baseline | 2/3 | 0/1 | 31/48 | 7/16 |
+| after_sft | 3/3 | 0/1 | 46/48 | 7/16 |
+| after_grpo | 3/3 | 0/1 | 48/48 | 8/16 |
+
+Reading: the held-out greedy attempt failed at every stage. The sampled held-out change, 7/16 to 8/16, is one sample and is not evidence of an improvement. The train-side gain came from SFT. GRPO moved train sampling from 46/48 to 48/48 on the same 16 samples per task.
+
+Adapters (LoRA, about 81 MB each, not in git): `checkpoints/sft` with sha256 `27916d6a...` and `checkpoints/grpo` with sha256 `8fc28543...`. Both are on gpu34 and copied to the local `checkpoints/`.

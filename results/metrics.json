@@ -1,0 +1,85 @@
+{
+ "baseline": {
+  "checkpoint": {
+   "model": "Qwen/Qwen2.5-7B-Instruct",
+   "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+   "adapter": null
+  },
+  "greedy": {
+   "train": {
+    "successes": 2,
+    "attempts": 3,
+    "rate": 0.6667,
+    "infra_errors": 0
+   },
+   "heldout": {
+    "successes": 0,
+    "attempts": 1,
+    "rate": 0.0,
+    "infra_errors": 0
+   }
+  },
+  "sampled": {
+   "train": {
+    "successes": 31,
+    "attempts": 48,
+    "rate": 0.6458,
+    "infra_errors": 0
+   },
+   "heldout": {
+    "successes": 7,
+    "attempts": 16,
+    "rate": 0.4375,
+    "infra_errors": 0
+   }
+  },
+  "per_task": {
+   "clamp_inclusive": {
+    "split": "train",
+    "greedy_success": true,
+    "sampled": {
+     "successes": 13,
+     "attempts": 16,
+     "rate": 0.8125,
+     "infra_errors": 0
+    }
+   },
+   "split_csv_line": {
+    "split": "train",
+    "greedy_success": false,
+    "sampled": {
+     "successes": 2,
+     "attempts": 16,
+     "rate": 0.125,
+     "infra_errors": 0
+    }
+   },
+   "unique_keep_order": {
+    "split": "train",
+    "greedy_success": true,
+    "sampled": {
+     "successes": 16,
+     "attempts": 16,
+     "rate": 1.0,
+     "infra_errors": 0
+    }
+   },
+   "wrap_index": {
+    "split": "heldout",
+    "greedy_success": false,
+    "sampled": {
+     "successes": 7,
+     "attempts": 16,
+     "rate": 0.4375,
+     "infra_errors": 0
+    }
+   }
+  },
+  "versions": {
+   "tasks_verifier_sha256": "0cf96dd97ccdf3c4",
+   "prompt": "p1",
+   "parser": "first-python-fence-v1"
+  },
+  "evidence": "results/baseline.json"
+ }
+}

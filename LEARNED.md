@@ -40,3 +40,39 @@ Evidence, command `python -m env.check`:
 - Legit controls still pass: an oracle plus `import csv, re, collections, json` got 1.0, and a `clamp` raising a custom `ValueError` subclass got 1.0.
 
 Concrete input: `score_patch("clamp_inclusive", "import os\nos._exit(0)\n")` was reward 1.0 under the old verifier and is reward 0.0, `success=False` now. The worker exits before answering the first call, so each of the 3 hidden tests errors with `candidate process exited`.
+
+## Part 2: GPU (28 November 2026, done)
+
+Machine: SSH alias `gpu34`, hostname `redhatacademy10`. The work folder is `~/NLP`, which links to `/var/tmp/user27-NLP` because `/home` there is 100% full. `gpu63`, a second 5060 Ti, was 100% busy with another user's job. Python 3.11 venv. Exact pins are in [requirements-gpu.txt](requirements-gpu.txt). Log: [results/gpu.txt](results/gpu.txt).
+
+- `NVIDIA GeForce RTX 5060 Ti`, 16311 MiB, driver 590.48.01, `torch.cuda.get_device_capability()` = `(12, 0)`.
+- `torch 2.11.0+cu128`, `torch.version.cuda` = `12.8`. That is the newest cu128 wheel on the PyTorch index (checked 28 Nov). transformers 5.24.1, trl 1.19.0, peft 0.22.0, bitsandbytes 0.50.2, accelerate 1.16.0.
+- Model `Qwen/Qwen2.5-7B-Instruct`, revision `a09a35458c702b33eeacc393d103063234e8bc28`, loaded as nf4 4-bit with double quant and bf16 compute. Load took 3.9 s, footprint is 5.07 GiB. One greedy reply on `clamp_inclusive` took 1.2 s for 56 tokens, with peak 5.34 GiB, and scored reward 1.0.
+- Generation trap checked in source: transformers 5.24 fills any `None` generation field from the model's `generation_config.json`. Qwen's defaults there are temperature 0.7, top_p 0.8, top_k 20, and repetition_penalty 1.05. `slm/common.py` sets every field explicitly. Effective sampling is temperature 1.0, top_p 1.0, top_k 0 (off), and repetition_penalty 1.0. Greedy keeps repetition_penalty 1.0.
+
+## Part 3: frozen baseline (28 November 2026, done)
+
+Command on gpu34: `python -m slm.evaluate --stage baseline`. Evidence: [results/baseline.json](results/baseline.json) and `baseline` in [results/metrics.json](results/metrics.json). Settings: the same system prompt, public prompt, Qwen chat template, parser, and verifier for every checkpoint. Primary metric: one greedy attempt per task, capped at 512 new tokens. Secondary metric: 16 samples per task at temperature 1, seed 0. Those samples are repeated attempts, not more tasks. No feedback goes back to the model. A reply with no closed ```python block becomes action `None`, and the broken starter is scored. Version hash `0cf96dd97ccdf3c4`. Took 18.6 s, peak 7.32 GiB.
+
+| task | split | greedy | sampled T=1 |
+|---|---|---|---|
+| clamp_inclusive | train | pass | 13/16 |
+| split_csv_line | train | **fail** | 2/16 |
+| unique_keep_order | train | pass | 16/16 |
+| wrap_index | heldout | **fail** | 7/16 |
+
+Greedy: train 2/3, heldout 0/1. Not every train task passed, so the AGENTS.md hardening rule did not apply and the tasks stayed frozen.
+
+Real failures:
+
+- `split_csv_line`: the greedy reply toggles `in_quotes` but still appends the `"` character to the field. Result `['a', '"b,c"', 'd'] != ['a', 'b,c', 'd']`.
+- `wrap_index` (held-out): the greedy reply returns `n + (i % n)` for negative `i`. Python's `%` is already non-negative, so `wrap_index(-1, 5)` returns `9 != 4`. This is C-style modulo thinking.
+
+## Part 4: rollouts (28 November 2026, done)
+
+Commands on gpu34: `python -m slm.collect --per-task 4 --run r1`, then `--per-task 40 --run r2`, then `python -m slm.collect --validate`. Train tasks only, temperature 1, seed 42 + task index, frozen model. Collection is a separate run from the evaluation samples, which use seed 0.
+
+- Inspected the first ten (r1) by hand and every reward was right. For example, `r1-clamp_inclusive-000` drops the `lo > hi` check and gets reward 0 with `AssertionError: ValueError not raised`. `r1-unique_keep_order-000` writes `def unique Keep_Order(items):`, which is a SyntaxError at import: the worker exits, all 3 tests error, and reward is 0. `r1-split_csv_line-000` skips quote characters and passes.
+- [data/rollouts.jsonl](data/rollouts.jsonl): 132 rollouts. clamp 35/44, csv 11/44, unique 42/44 success, so both rewards appear. All 132 parsed (`ok`) and none hit the 512-token cap. Failure kinds: csv keeps quotes (33), clamp misses `ValueError` (9), unique syntax typo (2).
+- `--validate` checks types of the seven fields, unique ids, known train tasks, binary finite reward, success matching reward, roles, user message equal to the public prompt, actions equal to re-parsing the reply, and model id. It also re-scores every action. It passed on gpu34 (Linux) and again locally on Windows, with the same 132 rewards.
+- `meta` holds revision, seed, run id, decoding, precision, task/verifier/prompt/parser versions, parser status, token count, truncation, and the clipped verifier output. The observation is a log, not model input.

@@ -76,3 +76,21 @@ Commands on gpu34: `python -m slm.collect --per-task 4 --run r1`, then `--per-ta
 - [data/rollouts.jsonl](data/rollouts.jsonl): 132 rollouts. clamp 35/44, csv 11/44, unique 42/44 success, so both rewards appear. All 132 parsed (`ok`) and none hit the 512-token cap. Failure kinds: csv keeps quotes (33), clamp misses `ValueError` (9), unique syntax typo (2).
 - `--validate` checks types of the seven fields, unique ids, known train tasks, binary finite reward, success matching reward, roles, user message equal to the public prompt, actions equal to re-parsing the reply, and model id. It also re-scores every action. It passed on gpu34 (Linux) and again locally on Windows, with the same 132 rewards.
 - `meta` holds revision, seed, run id, decoding, precision, task/verifier/prompt/parser versions, parser status, token count, truncation, and the clipped verifier output. The observation is a log, not model input.
+
+## Part 5: SFT (28 November 2026, done)
+
+Command on gpu34: `python -m slm.sft --inspect`, then `python -m slm.sft`, then `python -m slm.evaluate --stage after_sft --adapter checkpoints/sft`. The evaluation reloads the saved adapter from disk. Evidence: [results/sft_log.json](results/sft_log.json), [results/after_sft.json](results/after_sft.json), and `after_sft` in [results/metrics.json](results/metrics.json).
+
+- Training view: 132 rollouts, 88 successes, 67 exact duplicates dropped, 0 suspect actions, 0 re-score failures. That leaves **21 rows**: clamp 6, csv 11, unique 4. Each row's prompt is the system message plus the public prompt. Its target is the parsed file in one ```python block. Failed actions and verifier output never become targets. Held-out rows cannot enter.
+- Boundary check on the real tokenizer (`--inspect`): the loss covers 56 of 232 tokens. It starts right after `<|im_start|>assistant\n` and ends with `<|im_end|>\n`. Pads are on the right and labeled -100.
+- TRL 1.19 `SFTTrainer`: prompt-completion data, `completion_only_loss=True`, loss `nll`. LoRA r 16, alpha 32, dropout 0.05, all linear layers, on the nf4 base. lr 1e-4 cosine with no warmup, 3 epochs, batch 4 (18 steps), bf16, non-reentrant activation checkpointing, seed 42. Took 23 s, peak 6.09 GiB. Loss went from 0.072 at step 1 to 0.042 at step 18. It is low from the start because the targets are the model's own samples.
+- Setup fix: TRL 1.19 computes log-probs with Triton kernels. Triton compiles a CUDA stub against the interpreter's `Python.h`, which the box's system Python 3.11.13 lacks (no devel package, no sudo). Fix: extract `Include/` from the official `Python-3.11.13.tgz` (MD5 matches python.org) into `~/NLP/pyinclude`, add a `pyconfig.h` that includes `/usr/include/python3.11/pyconfig-64.h`, and run with `CPATH=~/NLP/pyinclude`. Triton then reports `arch=120`.
+
+| task | split | greedy baseline → SFT | sampled T=1 baseline → SFT |
+|---|---|---|---|
+| clamp_inclusive | train | pass → pass | 13/16 → 16/16 |
+| split_csv_line | train | fail → **pass** | 2/16 → 15/16 |
+| unique_keep_order | train | pass → pass | 16/16 → 15/16 |
+| wrap_index | heldout | fail → fail | 7/16 → 7/16 |
+
+Reading: SFT on 21 self-generated successes fixed the train-task failure mode (dropping quote characters). It did not move the held-out task. After SFT, `wrap_index` greedy produces the same `return n + (i % n)` code as the baseline. Four tasks with one held out show integration, not generalization.

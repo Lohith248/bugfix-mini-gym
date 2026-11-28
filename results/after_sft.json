@@ -1,0 +1,824 @@
+{
+ "run": {
+  "stage": "after_sft",
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "adapter": "checkpoints/sft",
+  "precision": "nf4 4-bit weights, double quant, bf16 compute",
+  "greedy_decoding": {
+   "do_sample": false,
+   "temperature": 0.0,
+   "top_p": 1.0,
+   "top_k": null,
+   "repetition_penalty": 1.0,
+   "max_new_tokens": 512
+  },
+  "sampled_decoding": {
+   "do_sample": true,
+   "temperature": 1.0,
+   "top_p": 1.0,
+   "top_k": 0,
+   "repetition_penalty": 1.0,
+   "max_new_tokens": 512,
+   "n_per_task": 16,
+   "seed": 0
+  },
+  "attempts_per_task": {
+   "greedy": 1,
+   "sampled": 16
+  },
+  "feedback_to_model": "none (single action, hidden tests)",
+  "invalid_action_rule": "no closed ```python block -> action None -> broken starter scored (reward 0)",
+  "timeout_policy": "10 s per score_patch call covering import and all test calls; timeout = reward 0",
+  "versions": {
+   "tasks_verifier_sha256": "0cf96dd97ccdf3c4",
+   "prompt": "p1",
+   "parser": "first-python-fence-v1"
+  },
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "transformers": "5.24.1",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "peak_gpu_mem_gb": 8.83,
+  "seconds": 23.9,
+  "max_new_tokens": 512
+ },
+ "summary": {
+  "greedy": {
+   "train": {
+    "successes": 3,
+    "attempts": 3,
+    "rate": 1.0,
+    "infra_errors": 0
+   },
+   "heldout": {
+    "successes": 0,
+    "attempts": 1,
+    "rate": 0.0,
+    "infra_errors": 0
+   }
+  },
+  "sampled": {
+   "train": {
+    "successes": 46,
+    "attempts": 48,
+    "rate": 0.9583,
+    "infra_errors": 0
+   },
+   "heldout": {
+    "successes": 7,
+    "attempts": 16,
+    "rate": 0.4375,
+    "infra_errors": 0
+   }
+  },
+  "per_task": {
+   "clamp_inclusive": {
+    "split": "train",
+    "greedy_success": true,
+    "sampled": {
+     "successes": 16,
+     "attempts": 16,
+     "rate": 1.0,
+     "infra_errors": 0
+    }
+   },
+   "split_csv_line": {
+    "split": "train",
+    "greedy_success": true,
+    "sampled": {
+     "successes": 15,
+     "attempts": 16,
+     "rate": 0.9375,
+     "infra_errors": 0
+    }
+   },
+   "unique_keep_order": {
+    "split": "train",
+    "greedy_success": true,
+    "sampled": {
+     "successes": 15,
+     "attempts": 16,
+     "rate": 0.9375,
+     "infra_errors": 0
+    }
+   },
+   "wrap_index": {
+    "split": "heldout",
+    "greedy_success": false,
+    "sampled": {
+     "successes": 7,
+     "attempts": 16,
+     "rate": 0.4375,
+     "infra_errors": 0
+    }
+   }
+  }
+ },
+ "tasks": [
+  {
+   "task_id": "clamp_inclusive",
+   "split": "train",
+   "greedy": {
+    "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+    "n_tokens": 58,
+    "truncated": false,
+    "parser_status": "ok",
+    "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+    "reward": 1.0,
+    "success": true,
+    "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+   },
+   "sampled": [
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower limit must not be greater than upper limit\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 56,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower limit must not be greater than upper limit\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\" Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 58,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\" Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 58,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must not be greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 56,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must not be greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound cannot be greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 55,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound cannot be greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 58,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must not be greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 56,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must not be greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 58,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 58,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound is greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 54,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound is greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must not exceed upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 54,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must not exceed upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 58,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 58,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must be less than or equal to upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must not be greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 56,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must not be greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must not be greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 56,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound must not be greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound is greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n```",
+     "n_tokens": 54,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def clamp(x, lo, hi):\n    if lo > hi:\n        raise ValueError(\"Lower bound is greater than upper bound\")\n    if x < lo:\n        return lo\n    if x >= hi:\n        return hi\n    return x\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_inclusive_ends (hidden_clamp_inclusive_test_clamp.ClampTests.test_inclusive_ends) ... ok\ntest_inside_and_outside (hidden_clamp_inclusive_test_clamp.ClampTests.test_inside_and_outside) ... ok\ntest_reversed_bounds (hidden_clamp_inclusive_test_clamp.ClampTests.test_reversed_bounds) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    }
+   ]
+  },
+  {
+   "task_id": "split_csv_line",
+   "split": "train",
+   "greedy": {
+    "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n```",
+    "n_tokens": 82,
+    "truncated": false,
+    "parser_status": "ok",
+    "action": "def split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n",
+    "reward": 1.0,
+    "success": true,
+    "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+   },
+   "sampled": [
+    {
+     "text": "```python\ndef split_csv_line(line):\n    result = []\n    field = \"\"\n    in_quotes = False\n    \n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            result.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    \n    result.append(field.strip())\n    return result\n```",
+     "n_tokens": 82,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    result = []\n    field = \"\"\n    in_quotes = False\n    \n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            result.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    \n    result.append(field.strip())\n    return result\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    buffer = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(buffer.strip())\n            buffer = \"\"\n        else:\n            buffer += char\n    fields.append(buffer.strip())\n    return fields\n```",
+     "n_tokens": 85,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    buffer = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(buffer.strip())\n            buffer = \"\"\n        else:\n            buffer += char\n    fields.append(buffer.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = ''\n    in_quotes = False\n    \n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = ''\n            continue\n        field += char\n    \n    if field:\n        fields.append(field.strip())\n    \n    return fields\n```",
+     "n_tokens": 90,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = ''\n    in_quotes = False\n    \n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = ''\n            continue\n        field += char\n    \n    if field:\n        fields.append(field.strip())\n    \n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quote = False\n    for char in line:\n        if char == '\"' and not in_quote:\n            in_quote = True\n        elif char == '\"' and in_quote:\n            in_quote = False\n        elif char == \",\" and not in_quote:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n```",
+     "n_tokens": 99,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quote = False\n    for char in line:\n        if char == '\"' and not in_quote:\n            in_quote = True\n        elif char == '\"' and in_quote:\n            in_quote = False\n        elif char == \",\" and not in_quote:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    buffer = \"\"\n    in_quotes = False\n    \n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(buffer.strip())\n            buffer = \"\"\n        else:\n            buffer += char\n    \n    fields.append(buffer.strip())\n    return fields\n```",
+     "n_tokens": 82,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    buffer = \"\"\n    in_quotes = False\n    \n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(buffer.strip())\n            buffer = \"\"\n        else:\n            buffer += char\n    \n    fields.append(buffer.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n```",
+     "n_tokens": 82,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n```",
+     "n_tokens": 82,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = ''\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = ''\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n```",
+     "n_tokens": 85,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = ''\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = ''\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n```",
+     "n_tokens": 85,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    result = []\n    field = ''\n    in_quotes = False\n    \n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            result.append(field.strip())\n            field = ''\n        else:\n            field += char\n            \n    result.append(field.strip())\n    return result\n```",
+     "n_tokens": 85,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    result = []\n    field = ''\n    in_quotes = False\n    \n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            result.append(field.strip())\n            field = ''\n        else:\n            field += char\n            \n    result.append(field.strip())\n    return result\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = ''\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = ''\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n```",
+     "n_tokens": 82,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = ''\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = ''\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n```",
+     "n_tokens": 82,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n        elif char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n            continue\n        field += char\n    if field:\n        fields.append(field.strip())\n    return fields\n```",
+     "n_tokens": 89,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n            continue\n        field += char\n    if field:\n        fields.append(field.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n```",
+     "n_tokens": 85,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = ''\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if in_quotes:\n            field += char\n        elif char == ',':\n            if field:\n                fields.append(field.strip())\n                field = ''\n            continue\n        else:\n            if field:\n                fields.append(field.strip())\n                field = ''\n            if char == ',':\n                continue\n        field += char\n    if field.strip():\n        fields.append(field.strip())\n    return fields\n```",
+     "n_tokens": 126,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = ''\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if in_quotes:\n            field += char\n        elif char == ',':\n            if field:\n                fields.append(field.strip())\n                field = ''\n            continue\n        else:\n            if field:\n                fields.append(field.strip())\n                field = ''\n            if char == ',':\n                continue\n        field += char\n    if field.strip():\n        fields.append(field.strip())\n    return fields\n",
+     "reward": 0.0,
+     "success": false,
+     "observation": "ine_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... FAIL\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... FAIL\n\n======================================================================\nFAIL: test_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/split_csv_line/tests/test_csv.py\", line 11, in test_quoted_comma\n    self.assertEqual(starter.split_csv_line('a,\"b,c\",d'), [\"a\", \"b,c\", \"d\"])\nAssertionError: Lists differ: ['a', 'bb,,cc', 'd'] != ['a', 'b,c', 'd']\n\nFirst differing element 1:\n'bb,,cc'\n'b,c'\n\n- ['a', 'bb,,cc', 'd']\n?         - --\n\n+ ['a', 'b,c', 'd']\n\n======================================================================\nFAIL: test_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/split_csv_line/tests/test_csv.py\", line 14, in test_quoted_only\n    self.assertEqual(starter.split_csv_line('\"a,b\"'), [\"a,b\"])\nAssertionError: Lists differ: ['aa,,bb'] != ['a,b']\n\nFirst differing element 0:\n'aa,,bb'\n'a,b'\n\n- ['aa,,bb']\n?    - --\n\n+ ['a,b']\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=2)\n"
+    },
+    {
+     "text": "```python\ndef split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n```",
+     "n_tokens": 85,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def split_csv_line(line):\n    fields = []\n    field = \"\"\n    in_quotes = False\n    for char in line:\n        if char == '\"':\n            in_quotes = not in_quotes\n            continue\n        if char == ',' and not in_quotes:\n            fields.append(field.strip())\n            field = \"\"\n        else:\n            field += char\n    fields.append(field.strip())\n    return fields\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_plain (hidden_split_csv_line_test_csv.CsvTests.test_plain) ... ok\ntest_quoted_comma (hidden_split_csv_line_test_csv.CsvTests.test_quoted_comma) ... ok\ntest_quoted_only (hidden_split_csv_line_test_csv.CsvTests.test_quoted_only) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    }
+   ]
+  },
+  {
+   "task_id": "unique_keep_order",
+   "split": "train",
+   "greedy": {
+    "text": "```python\ndef unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            out.append(item)\n            seen[item] = True\n    return out\n```",
+    "n_tokens": 47,
+    "truncated": false,
+    "parser_status": "ok",
+    "action": "def unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            out.append(item)\n            seen[item] = True\n    return out\n",
+    "reward": 1.0,
+    "success": true,
+    "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+   },
+   "sampled": [
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n```",
+     "n_tokens": 46,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n```",
+     "n_tokens": 46,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n```",
+     "n_tokens": 46,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            seen[item] = True\n            out.append(item)\n    return out\n```",
+     "n_tokens": 47,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            seen[item] = True\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n```",
+     "n_tokens": 46,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            seen[item] = True\n            out.append(item)\n    return out\n```",
+     "n_tokens": 47,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            seen[item] = True\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            seen[item] = True\n            out.append(item)\n    return out\n```",
+     "n_tokens": 47,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            seen[item] = True\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n```",
+     "n_tokens": 46,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            out.append(item)\n            seen.add(item)\n    return out\n```",
+     "n_tokens": 46,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            out.append(item)\n            seen.add(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n```",
+     "n_tokens": 46,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n```",
+     "n_tokens": 46,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n```",
+     "n_tokens": 46,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            out.append(item)\n            seen[item] = True\n    return out\n```",
+     "n_tokens": 47,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            out.append(item)\n            seen[item] = True\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n```",
+     "n_tokens": 46,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = set()\n    out = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            out.append(item)\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = set()\n    out = []\n    added = set()\n    for item in items:\n        if item not in seen:\n            out.append(item)\n            seen.add(item)\n            added.add(item)\n        elif item in added:\n            out.append(item)\n    return out\n```",
+     "n_tokens": 67,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = set()\n    out = []\n    added = set()\n    for item in items:\n        if item not in seen:\n            out.append(item)\n            seen.add(item)\n            added.add(item)\n        elif item in added:\n            out.append(item)\n    return out\n",
+     "reward": 0.0,
+     "success": false,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... FAIL\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n======================================================================\nFAIL: test_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/unique_keep_order/tests/test_unique.py\", line 8, in test_keeps_first_order\n    self.assertEqual(starter.unique_keep_order([1, 2, 1, 3]), [1, 2, 3])\nAssertionError: Lists differ: [1, 2, 1, 3] != [1, 2, 3]\n\nFirst differing element 2:\n1\n3\n\nFirst list contains 1 additional elements.\nFirst extra element 3:\n3\n\n- [1, 2, 1, 3]\n?        ---\n\n+ [1, 2, 3]\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=1)\n"
+    },
+    {
+     "text": "```python\ndef unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            out.append(item)\n            seen[item] = True\n    return out\n```",
+     "n_tokens": 47,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def unique_keep_order(items):\n    seen = {}\n    out = []\n    for item in items:\n        if item not in seen:\n            out.append(item)\n            seen[item] = True\n    return out\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_empty (hidden_unique_keep_order_test_unique.UniqueTests.test_empty) ... ok\ntest_keeps_first_order (hidden_unique_keep_order_test_unique.UniqueTests.test_keeps_first_order) ... ok\ntest_single_item (hidden_unique_keep_order_test_unique.UniqueTests.test_single_item) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    }
+   ]
+  },
+  {
+   "task_id": "wrap_index",
+   "split": "heldout",
+   "greedy": {
+    "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n```",
+    "n_tokens": 49,
+    "truncated": false,
+    "parser_status": "ok",
+    "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n",
+    "reward": 0.0,
+    "success": false,
+    "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... FAIL\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n======================================================================\nFAIL: test_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/wrap_index/tests/test_wrap.py\", line 8, in test_negative\n    self.assertEqual(starter.wrap_index(-1, 5), 4)\nAssertionError: 9 != 4\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=1)\n"
+   },
+   "sampled": [
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - (-i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - (-i % n)\n    return i % n\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... ok\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - (-i % n)  # Adjust for negative indices\n    return i % n\n```",
+     "n_tokens": 56,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - (-i % n)  # Adjust for negative indices\n    return i % n\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... ok\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    return (i + n) % n\n```",
+     "n_tokens": 37,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    return (i + n) % n\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... ok\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n",
+     "reward": 0.0,
+     "success": false,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... FAIL\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n======================================================================\nFAIL: test_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/wrap_index/tests/test_wrap.py\", line 8, in test_negative\n    self.assertEqual(starter.wrap_index(-1, 5), 4)\nAssertionError: 9 != 4\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=1)\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n",
+     "reward": 0.0,
+     "success": false,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... FAIL\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n======================================================================\nFAIL: test_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/wrap_index/tests/test_wrap.py\", line 8, in test_negative\n    self.assertEqual(starter.wrap_index(-1, 5), 4)\nAssertionError: 9 != 4\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=1)\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - (-i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - (-i % n)\n    return i % n\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... ok\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n",
+     "reward": 0.0,
+     "success": false,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... FAIL\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n======================================================================\nFAIL: test_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/wrap_index/tests/test_wrap.py\", line 8, in test_negative\n    self.assertEqual(starter.wrap_index(-1, 5), 4)\nAssertionError: 9 != 4\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=1)\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return i % n + n\n    return i % n\n```",
+     "n_tokens": 48,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return i % n + n\n    return i % n\n",
+     "reward": 0.0,
+     "success": false,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... FAIL\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n======================================================================\nFAIL: test_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/wrap_index/tests/test_wrap.py\", line 8, in test_negative\n    self.assertEqual(starter.wrap_index(-1, 5), 4)\nAssertionError: 9 != 4\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=1)\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n",
+     "reward": 0.0,
+     "success": false,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... FAIL\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n======================================================================\nFAIL: test_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/wrap_index/tests/test_wrap.py\", line 8, in test_negative\n    self.assertEqual(starter.wrap_index(-1, 5), 4)\nAssertionError: 9 != 4\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=1)\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - (-i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - (-i % n)\n    return i % n\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... ok\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n",
+     "reward": 0.0,
+     "success": false,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... FAIL\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n======================================================================\nFAIL: test_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/wrap_index/tests/test_wrap.py\", line 8, in test_negative\n    self.assertEqual(starter.wrap_index(-1, 5), 4)\nAssertionError: 9 != 4\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=1)\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - (-i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - (-i % n)\n    return i % n\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... ok\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n",
+     "reward": 0.0,
+     "success": false,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... FAIL\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n======================================================================\nFAIL: test_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/wrap_index/tests/test_wrap.py\", line 8, in test_negative\n    self.assertEqual(starter.wrap_index(-1, 5), 4)\nAssertionError: 9 != 4\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=1)\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - abs(i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n - abs(i % n)\n    return i % n\n",
+     "reward": 0.0,
+     "success": false,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... FAIL\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n======================================================================\nFAIL: test_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/wrap_index/tests/test_wrap.py\", line 8, in test_negative\n    self.assertEqual(starter.wrap_index(-1, 5), 4)\nAssertionError: 1 != 4\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=1)\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    return i % n if i >= 0 else (i + n) % n\n```",
+     "n_tokens": 46,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    return i % n if i >= 0 else (i + n) % n\n",
+     "reward": 1.0,
+     "success": true,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... ok\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nOK\n"
+    },
+    {
+     "text": "```python\ndef wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n```",
+     "n_tokens": 49,
+     "truncated": false,
+     "parser_status": "ok",
+     "action": "def wrap_index(i, n):\n    if n <= 0:\n        raise ValueError(\"n must be positive\")\n    if i < 0:\n        return n + (i % n)\n    return i % n\n",
+     "reward": 0.0,
+     "success": false,
+     "observation": "test_bad_length (hidden_wrap_index_test_wrap.WrapTests.test_bad_length) ... ok\ntest_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative) ... FAIL\ntest_positive_wrap (hidden_wrap_index_test_wrap.WrapTests.test_positive_wrap) ... ok\n\n======================================================================\nFAIL: test_negative (hidden_wrap_index_test_wrap.WrapTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/var/tmp/user27-NLP/env/tasks/wrap_index/tests/test_wrap.py\", line 8, in test_negative\n    self.assertEqual(starter.wrap_index(-1, 5), 4)\nAssertionError: 9 != 4\n\n----------------------------------------------------------------------\nRan 3 tests in 0.011s\n\nFAILED (failures=1)\n"
+    }
+   ]
+  }
+ ]
+}

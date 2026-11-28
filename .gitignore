@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.firecrawl/
+.venv/
+hf/
+cache/
+checkpoints/
+*.log

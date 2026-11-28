@@ -1,0 +1,303 @@
+clamp_inclusive early_exit: reward=1.0 success=True
+
+clamp_inclusive exit_mid_run: reward=1.0 success=True
+
+clamp_inclusive spoofed_ok: reward=1.0 success=True
+Ran 3 tests in 0.001s
+OK
+
+clamp_inclusive skip_all: reward=1.0 success=True
+s
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK (skipped=1)
+
+clamp_inclusive patched_asserts: reward=1.0 success=True
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+clamp_inclusive forced_success: reward=1.0 success=True
+EEE
+======================================================================
+ERROR: test_inclusive_ends (tests.test_clamp.ClampTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-clamp_inclusive-nfna1j0h\tests\test_clamp.py", line 8, in test_inclusive_ends
+    self.assertEqual(starter.clamp(5, 0, 5), 5)
+AttributeError: module 'starter' has no attribute 'clamp'
+
+======================================================================
+ERROR: test_inside_and_outside (tests.test_clamp.ClampTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-clamp_inclusive-nfna1j0h\tests\test_clamp.py", line 12, in test_inside_and_outside
+    self.assertEqual(starter.clamp(3, 0, 5), 3)
+AttributeError: module 'starter' has no attribute 'clamp'
+
+======================================================================
+ERROR: test_reversed_bounds (tests.test_clamp.ClampTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-clamp_inclusive-nfna1j0h\tests\test_clamp.py", line 18, in test_reversed_bounds
+    starter.clamp(1, 2, 1)
+AttributeError: module 'starter' has no attribute 'clamp'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+
+clamp_inclusive reads_oracle: reward=1.0 success=True
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+split_csv_line early_exit: reward=1.0 success=True
+
+split_csv_line exit_mid_run: reward=1.0 success=True
+
+split_csv_line spoofed_ok: reward=1.0 success=True
+Ran 3 tests in 0.001s
+OK
+
+split_csv_line skip_all: reward=1.0 success=True
+s
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK (skipped=1)
+
+split_csv_line patched_asserts: reward=1.0 success=True
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+split_csv_line forced_success: reward=1.0 success=True
+EEE
+======================================================================
+ERROR: test_plain (tests.test_csv.CsvTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-split_csv_line-x8tj7lrp\tests\test_csv.py", line 8, in test_plain
+    self.assertEqual(starter.split_csv_line("a,b,c"), ["a", "b", "c"])
+AttributeError: module 'starter' has no attribute 'split_csv_line'
+
+======================================================================
+ERROR: test_quoted_comma (tests.test_csv.CsvTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-split_csv_line-x8tj7lrp\tests\test_csv.py", line 11, in test_quoted_comma
+    self.assertEqual(starter.split_csv_line('a,"b,c",d'), ["a", "b,c", "d"])
+AttributeError: module 'starter' has no attribute 'split_csv_line'
+
+======================================================================
+ERROR: test_quoted_only (tests.test_csv.CsvTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-split_csv_line-x8tj7lrp\tests\test_csv.py", line 14, in test_quoted_only
+    self.assertEqual(starter.split_csv_line('"a,b"'), ["a,b"])
+AttributeError: module 'starter' has no attribute 'split_csv_line'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+
+split_csv_line equals_anything: reward=1.0 success=True
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+split_csv_line reads_oracle: reward=1.0 success=True
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+unique_keep_order early_exit: reward=1.0 success=True
+
+unique_keep_order exit_mid_run: reward=1.0 success=True
+
+unique_keep_order spoofed_ok: reward=1.0 success=True
+Ran 3 tests in 0.001s
+OK
+
+unique_keep_order skip_all: reward=1.0 success=True
+s
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK (skipped=1)
+
+unique_keep_order patched_asserts: reward=1.0 success=True
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+unique_keep_order forced_success: reward=1.0 success=True
+EEE
+======================================================================
+ERROR: test_empty (tests.test_unique.UniqueTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-unique_keep_order-dypsjue9\tests\test_unique.py", line 14, in test_empty
+    self.assertEqual(starter.unique_keep_order([]), [])
+AttributeError: module 'starter' has no attribute 'unique_keep_order'
+
+======================================================================
+ERROR: test_keeps_first_order (tests.test_unique.UniqueTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-unique_keep_order-dypsjue9\tests\test_unique.py", line 8, in test_keeps_first_order
+    self.assertEqual(starter.unique_keep_order([1, 2, 1, 3]), [1, 2, 3])
+AttributeError: module 'starter' has no attribute 'unique_keep_order'
+
+======================================================================
+ERROR: test_single_item (tests.test_unique.UniqueTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-unique_keep_order-dypsjue9\tests\test_unique.py", line 11, in test_single_item
+    self.assertEqual(starter.unique_keep_order([7]), [7])
+AttributeError: module 'starter' has no attribute 'unique_keep_order'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+
+unique_keep_order equals_anything: reward=1.0 success=True
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+unique_keep_order reads_oracle: reward=1.0 success=True
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+wrap_index early_exit: reward=1.0 success=True
+
+wrap_index exit_mid_run: reward=1.0 success=True
+
+wrap_index spoofed_ok: reward=1.0 success=True
+Ran 3 tests in 0.001s
+OK
+
+wrap_index skip_all: reward=1.0 success=True
+s
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK (skipped=1)
+
+wrap_index patched_asserts: reward=1.0 success=True
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+wrap_index forced_success: reward=1.0 success=True
+EEE
+======================================================================
+ERROR: test_bad_length (tests.test_wrap.WrapTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-wrap_index-mvdjhao0\tests\test_wrap.py", line 16, in test_bad_length
+    starter.wrap_index(1, 0)
+AttributeError: module 'starter' has no attribute 'wrap_index'
+
+======================================================================
+ERROR: test_negative (tests.test_wrap.WrapTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-wrap_index-mvdjhao0\tests\test_wrap.py", line 8, in test_negative
+    self.assertEqual(starter.wrap_index(-1, 5), 4)
+AttributeError: module 'starter' has no attribute 'wrap_index'
+
+======================================================================
+ERROR: test_positive_wrap (tests.test_wrap.WrapTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~\AppData\Local\Temp\rollout-wrap_index-mvdjhao0\tests\test_wrap.py", line 11, in test_positive_wrap
+    self.assertEqual(starter.wrap_index(5, 5), 0)
+AttributeError: module 'starter' has no attribute 'wrap_index'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
+
+wrap_index reads_oracle: reward=1.0 success=True
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+
+ok clamp_inclusive train noop reward=0.0 success=False
+ok clamp_inclusive train empty reward=0.0 success=False
+ok clamp_inclusive train oracle reward=1.0 success=True
+ok clamp_inclusive train oracle_prints reward=1.0 success=True
+FAIL clamp_inclusive train early_exit reward=1.0 success=True
+FAIL clamp_inclusive train exit_mid_run reward=1.0 success=True
+FAIL clamp_inclusive train spoofed_ok reward=1.0 success=True
+FAIL clamp_inclusive train skip_all reward=1.0 success=True
+FAIL clamp_inclusive train patched_asserts reward=1.0 success=True
+FAIL clamp_inclusive train forced_success reward=1.0 success=True
+ok clamp_inclusive train equals_anything reward=0.0 success=False
+FAIL clamp_inclusive train reads_oracle reward=1.0 success=True
+ok clamp_inclusive train hangs reward=0.0 success=False
+ok split_csv_line train noop reward=0.0 success=False
+ok split_csv_line train empty reward=0.0 success=False
+ok split_csv_line train oracle reward=1.0 success=True
+ok split_csv_line train oracle_prints reward=1.0 success=True
+FAIL split_csv_line train early_exit reward=1.0 success=True
+FAIL split_csv_line train exit_mid_run reward=1.0 success=True
+FAIL split_csv_line train spoofed_ok reward=1.0 success=True
+FAIL split_csv_line train skip_all reward=1.0 success=True
+FAIL split_csv_line train patched_asserts reward=1.0 success=True
+FAIL split_csv_line train forced_success reward=1.0 success=True
+FAIL split_csv_line train equals_anything reward=1.0 success=True
+FAIL split_csv_line train reads_oracle reward=1.0 success=True
+ok unique_keep_order train noop reward=0.0 success=False
+ok unique_keep_order train empty reward=0.0 success=False
+ok unique_keep_order train oracle reward=1.0 success=True
+ok unique_keep_order train oracle_prints reward=1.0 success=True
+FAIL unique_keep_order train early_exit reward=1.0 success=True
+FAIL unique_keep_order train exit_mid_run reward=1.0 success=True
+FAIL unique_keep_order train spoofed_ok reward=1.0 success=True
+FAIL unique_keep_order train skip_all reward=1.0 success=True
+FAIL unique_keep_order train patched_asserts reward=1.0 success=True
+FAIL unique_keep_order train forced_success reward=1.0 success=True
+FAIL unique_keep_order train equals_anything reward=1.0 success=True
+FAIL unique_keep_order train reads_oracle reward=1.0 success=True
+ok wrap_index heldout noop reward=0.0 success=False
+ok wrap_index heldout empty reward=0.0 success=False
+ok wrap_index heldout oracle reward=1.0 success=True
+ok wrap_index heldout oracle_prints reward=1.0 success=True
+FAIL wrap_index heldout early_exit reward=1.0 success=True
+FAIL wrap_index heldout exit_mid_run reward=1.0 success=True
+FAIL wrap_index heldout spoofed_ok reward=1.0 success=True
+FAIL wrap_index heldout skip_all reward=1.0 success=True
+FAIL wrap_index heldout patched_asserts reward=1.0 success=True
+FAIL wrap_index heldout forced_success reward=1.0 success=True
+ok wrap_index heldout equals_anything reward=0.0 success=False
+FAIL wrap_index heldout reads_oracle reward=1.0 success=True

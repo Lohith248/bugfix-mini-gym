@@ -104,7 +104,9 @@ def main() -> int:
     ap.add_argument("--adapter")
     ap.add_argument("--samples", type=int, default=8)
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--batch", type=int, default=6, help="prompts per generate call")
+    # 6 prompts x 8 samples is 48 sequences. On 1 Dec 2026 that OOM'd a 16GB 5060 Ti
+    # on the longest vaults (alloc 1.65 GiB failed with 10.68 GiB already in use).
+    ap.add_argument("--batch", type=int, default=2, help="prompts per generate call")
     ap.add_argument("--show")
     args = ap.parse_args()
     if args.show:
@@ -136,6 +138,7 @@ def main() -> int:
                 rows.append(row)
                 f.write(json.dumps({**row, "text": r["text"]}) + "\n")
             done = counts(rows)
+            torch.cuda.empty_cache()
             print(f"{i + len(some)}/{len(chosen)} vaults, heists {done['heist']}/{done['n']}, "
                   f"{time.time() - started:.0f} s", flush=True)
     report = {

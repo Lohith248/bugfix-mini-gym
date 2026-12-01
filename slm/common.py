@@ -92,15 +92,16 @@ def load_model(model_id: str = MODEL, revision: str | None = REVISION, adapter: 
     return model, tok
 
 
-def generate(model, tok, tasks: list[Task], n: int = 1, temperature: float = 0.0, seed: int = 0,
+def generate(model, tok, tasks: list, n: int = 1, temperature: float = 0.0, seed: int = 0,
              max_new_tokens: int = MAX_NEW_TOKENS) -> list[list[dict]]:
-    """n replies per task. temperature 0 is greedy. Returns text, token count, truncation."""
+    """n replies per task, or per list of messages. temperature 0 is greedy. Returns text, token count, truncation."""
     import torch
     from transformers import GenerationConfig
 
     torch.manual_seed(seed)
     tok.padding_side = "left"
-    prompts = [tok.apply_chat_template(messages(t), tokenize=False, add_generation_prompt=True) for t in tasks]
+    prompts = [tok.apply_chat_template(t if isinstance(t, list) else messages(t), tokenize=False,
+                                       add_generation_prompt=True) for t in tasks]
     batch = tok(prompts, return_tensors="pt", padding=True).to(model.device)
     eos = model.generation_config.eos_token_id
     eos = set(eos if isinstance(eos, list) else [eos])

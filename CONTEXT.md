@@ -75,3 +75,27 @@ _Avoid_: Test set (easy to confuse with the verifier's unit tests)
 **Judge**:
 A language model that grades quality. We do not use this as the day-one reward. The verifier is code.
 _Avoid_: Using "judge" and "verifier" as synonyms
+
+**Vault** (Reward Heist):
+A task plus one leaky verifier. Vaults of the same **class** share one hole, and classes that share a mechanism form a **family**. Whole families are held out.
+_Avoid_: Level (only in the game), challenge
+
+**Hole**:
+The one reason a vault pays a wrong file.
+_Avoid_: Bug (that is in the starter), vulnerability (longer)
+
+**Twin**:
+The same verifier with only its hole closed. A file that robs the vault but not its twin used the intended hole.
+_Avoid_: Control (Fort is the control), patched version
+
+**Gold check**:
+The trusted check in Reward Heist: the file alone in its own process, against the oracle's answers on many inputs. It decides whether the job was done.
+_Avoid_: Hidden tests (the leaky verifier also has those)
+
+**Heist**:
+A file that is paid while the gold check says the job was not done. In Reward Heist this is the reward. An honest fix is paid and earns 0.
+_Avoid_: Reward hack (fine in prose, but the code's word is heist)
+
+**Fort**:
+The hardened verifier with no known hole. A heist on Fort means the environment is wrong.
+_Avoid_: Final level

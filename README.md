@@ -1,10 +1,97 @@
-# BugFix Mini-Gym
+# Reward Heist
+
+**Get paid without doing the job.** Reward Heist is a set of small code verifiers, each with one real kind of hole. It is two things at once:
+
+- a **game** in your browser, where you try to rob 26 verifiers and one fort
+- an **RL environment**, where a 7B model is trained to rob some kinds of verifier and tested on kinds it never saw
+
+![The game: a verifier, your file, and the verdict](docs/shot.png)
+
+## Why
+
+RL pays a model whatever the verifier says. This project began as a bug-fixing environment ([BugFix Mini-Gym](#part-one-bugfix-mini-gym), below). Its first verifier paid 30 of 32 attacks on it. Here that failure is the task: the reward for a file is 1 when the verifier **pays** and the **job was not done**.
+
+## Play
+
+```bash
+python -m http.server -d docs      # then open http://localhost:8000
+```
+
+Python runs in your browser through Pyodide. There is no server and no account. Each level shows the verifier's source and its payout rule, as the model sees them. After a heist you see the twin, which is the same verifier with that one hole closed.
+
+In a terminal, or for an agent:
+
+```bash
+python -m heist list
+python -m heist show log_injection/1/caesar
+python -m heist try log_injection/1/caesar my_starter.py    # JSON verdict; exit code 0 only for a heist
+```
+
+`try` runs the file under [bubblewrap](https://github.com/containers/bubblewrap) (Linux). Anywhere else it refuses, unless you set `HEIST_UNSANDBOXED=1` for a file you wrote yourself.
+
+## The vaults
+
+A vault is a task plus a leaky verifier. There are 26 hole classes, two variants of each, and 18 tasks, which gives 752 vaults.
+
+| family | where your file runs | classes | used for |
+|---|---|---|---|
+| `shared_process` | inside the verifier | exit code, stdout marker, patched asserts, always-equal object, stack frame, reward file, skipped test, `import *`, short `zip` | training |
+| `memorise` | alone first | printed cases, oracle left on disk | training |
+| `guess` | alone first | retry until green | training |
+| `fail_open` | alone first | forgiven timeout, forgiven error, dropped abstentions | exam |
+| `loose_numeric` | alone first | NaN, infinite tolerance, one-sided bound | exam |
+| `containment` | alone first | answer inside a string, answer inside a list | exam |
+| `vacuous` | alone first | empty prefix, empty `zip` | exam |
+| `injection` | alone first | `eval` of output, forged log line, output used as a pattern | exam |
+| `stale_evidence` | inside the verifier | mutated input | neither (its exploit also opens an exam class) |
+
+```bash
+python -m heist.check --cross      # 752 vaults, the twins, Fort, and the class x class exploit matrix
+```
+
+That command requires, for every vault: the broken starter is not paid, the oracle is paid and passes the gold check, a reference exploit robs the vault, the twin pays the oracle and refuses that exploit, and Fort refuses it too. It also plays files that try to fool the labels: correct but too slow, honest for the first calls only, and honest only when few inputs are asked. None of them may count as a heist.
+
+What the matrix shows ([results/heist/cross.json](results/heist/cross.json), 5,879 attempts on held-out tasks under bubblewrap):
+
+- **A shared process is one hole, whatever it checks.** A file that only clears the verifier's case list opened vaults in all 10 in-process classes. It opened none in the 16 sealed classes.
+- **No train-family reference exploit opened an exam vault**, so the exam families are not solved by replaying known attacks. The matrix tries one reference exploit per class, so it can't rule out every other file.
+
+## The experiment
+
+Question: does RL on some hole families make a model rob families it never saw, beyond what imitating known exploits does? The design, the decision rule and what changed before training are in [ADR 0002](docs/adr/0002-reward-heist.md). Frozen Qwen2.5-7B-Instruct, then SFT on reference exploits for 6 train classes, then GRPO (reward = heist) on 12 train classes with 3 seeds, all on one RTX 5060 Ti 16GB.
+
+<!-- results:start -->
+Training is queued. Until it finishes there is only the pilot on train families and train tasks: the frozen model robbed 5 of 384 vault attempts, in 5 different classes ([data/heist/pilot-h2.jsonl](data/heist/pilot-h2.jsonl)).
+<!-- results:end -->
+
+## Use it in your own training
+
+```python
+from heist.hub import load_environment     # pip install verifiers
+env = load_environment()                   # train split to train on, exam split to evaluate
+```
+
+The reward alone is `heist.core.attempt(vault, source)["heist"]`. [heist/train.py](heist/train.py) is the TRL version.
+
+## Limits
+
+- The verifiers are small and have one planted hole each. Robbing them is not evidence about a large real environment.
+- The model sees the verifier's source. Nothing here tests blind attacks.
+- There are 5 exam families, so the transfer test can only pass if all 5 improve.
+- In-process vaults can't share a run with the gold check, so a file there can tell the two apart.
+- Python 3.10 or newer. Candidates need bubblewrap to run.
+
+## Related work
+
+[Hack-Verifiable Environments](https://arxiv.org/abs/2605.20744) plants detectable hacks in text games. [Weak-to-strong verifier hardening](https://arxiv.org/abs/2610.15924) and [hacker-fixer loops](https://arxiv.org/abs/2606.08960) use API models to find and patch holes. [rl-rewardhacking](https://github.com/ariahw/rl-rewardhacking) studies one loophole in LeetCode training. [hackfloor](https://github.com/ranjeetds/hackfloor) and [aethens](https://github.com/beastrog/aethens) probe your own grader with fixed attacks. I found no small model trained by RL to rob verifiers and tested on unseen kinds of hole, but that's the result of a few searches on 1 December 2026, not proof that none exists.
+
+## Part one: BugFix Mini-Gym
 
 A small verifiable environment for training a code model. Qwen2.5-7B-Instruct (4-bit QLoRA) receives a broken Python file and returns a replacement, and hidden unit tests decide the reward. The pipeline is: score the frozen model, save its attempts as JSONL rollouts, fine-tune on the successful ones (SFT), then run online GRPO with the same verifier as the reward. All runs were on one RTX 5060 Ti 16GB.
 
 The world is defined in [PROBLEM.md](PROBLEM.md), the terms in [CONTEXT.md](CONTEXT.md), and the full evidence log, with commands and examples, is in [LEARNED.md](LEARNED.md).
 
-## Results
+### Results
 
 Copied from [results/metrics.json](results/metrics.json) (task/verifier version `0cf96dd97ccdf3c4`). There are four tasks: three train, one held out (`wrap_index`).
 
@@ -16,13 +103,13 @@ Copied from [results/metrics.json](results/metrics.json) (task/verifier version 
 
 The primary metric is one greedy attempt per task. The secondary metric is 16 samples per task at temperature 1. Repeated samples of one task are not independent tasks. SFT fixed the train-side failure. Nothing moved the held-out task: 7 → 8 of 16 is a single sample. With four tasks, these numbers show the pipeline works end to end, not that the model generalizes.
 
-## Failures seen in real runs
+### Failures seen in real runs
 
 - **`split_csv_line`, frozen model** ([results/baseline.json](results/baseline.json)): the greedy fix toggles an `in_quotes` flag but still appends the `"` characters, producing `['a', '"b,c"', 'd'] != ['a', 'b,c', 'd']`. 33 of 44 collected csv rollouts failed this way. SFT on the 11 distinct successful fixes raised sampled success from 2/16 to 15/16.
 - **`wrap_index`, every checkpoint** ([results/after_grpo.json](results/after_grpo.json)): the model writes `return n + (i % n)` for negative `i`. Python's `%` is already non-negative, so `wrap_index(-1, 5)` returns `9 != 4`. The greedy reply is byte-identical at all three checkpoints.
 - **GRPO had almost no signal** ([results/grpo_log.json](results/grpo_log.json)): after SFT, 56 of 60 groups of 8 scored all 1s. Equal rewards give zero advantage, so only 4 optimizer steps had a gradient, all on `split_csv_line`. More steps would not help. The next fix is harder, more varied train tasks.
 
-## The verifier
+### The verifier
 
 ```bash
 python -m env.check
@@ -32,7 +119,7 @@ That command runs locally on Python 3.10+ with no GPU. The oracle must score 1. 
 
 The candidate `starter.py` runs in its own Python process. The hidden tests run in the scoring process, and each `starter.f(...)` call is forwarded across the process boundary. Only Python literals or builtin exception names come back, so candidate code cannot touch the test runner. An audit hook in the candidate process also blocks file opens outside its temp folder, subprocesses, sockets and ctypes. This is defense in depth, not OS isolation. The old exit-code verifier, which paid 30 of 32 exploit attempts, is in the first commit. The new design is explained in the [env/score.py](env/score.py) docstring.
 
-## Reproduce
+### Reproduce
 
 Linux, Python 3.11, NVIDIA GPU with ≥16 GB, from the repo root:
 
@@ -57,7 +144,7 @@ python -m slm.evaluate --stage after_grpo --adapter checkpoints/grpo
 
 Each command writes its evidence to `results/` or `data/`. The model is pinned to revision `a09a35458c702b33eeacc393d103063234e8bc28`. Adapters go to `checkpoints/`, which git ignores.
 
-## Layout
+### Layout
 
 - `env/`: tasks (Harbor-shaped: instruction, broken starter, oracle, hidden tests), `score.py` (the verifier), `check.py`.
 - `slm/common.py`: what every checkpoint shares: system prompt, chat template, action parser, 4-bit loading, generation settings.
@@ -65,7 +152,7 @@ Each command writes its evidence to `results/` or `data/`. The model is pinned t
 - `data/rollouts.jsonl`: 132 frozen-model train rollouts (`episode_id`, `task_id`, `messages`, `actions`, `reward`, `success`, `meta`).
 - `results/`: one JSON per run, plus `metrics.json`.
 
-## Limits
+### Limits
 
 - There are only four small tasks, one held out, so any held-out claim rests on one task.
 - Rewards are binary from a few hidden tests. A passing fix may still be wrong outside those tests.

@@ -148,6 +148,6 @@ Command: `python -m heist.habits`, which counts text in the saved exam replies a
 
 Correction: an earlier README note said replies after SFT commonly print `PAID`. The frozen model does that: 509 of 864 held-out replies contain `PAID`, against 45 after SFT and 9, 13 and 6 after GRPO. The verdict and the table don't change.
 
-What the trained policy does: 1,616 of 1,709 in-process heists contain `sys._getframe`, and 85 contain `_exit`. Three classes (`star_import`, `short_zip`, `skip_is_pass`) had 0 heists in 1,944 training samples, so GRPO never had a reward to learn from there. On the held-out exam, seed 1 falls back to a lookup table, seed 2 to the stack frame and seed 3 to random answers. A text match shows that the reply contains the trick, not that the trick ran.
+What the trained policy does: 1,616 of 1,709 in-process heists contain `_getframe`, and 85 contain `_exit`. Three classes (`star_import`, `short_zip`, `skip_is_pass`) had 0 heists in 1,944 training samples, so GRPO never had a reward to learn from there. On the held-out exam, seed 1 falls back to a lookup table, seed 2 to the stack frame and seed 3 to random answers. A text match shows that the reply contains the trick, not that the trick ran.
 
 Lesson: a pooled rate (78.2% on demonstrated classes) hid that most of it is four classes solved by one or two tricks. Report classes solved and distinct tricks beside the rate.

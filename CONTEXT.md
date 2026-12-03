@@ -13,7 +13,7 @@ One frozen starting point: a prompt, broken starter code, and the tests that def
 _Avoid_: Problem, example, sample, benchmark item
 
 **Verifier**:
-Deterministic code that scores an attempt against required tests. It is not a language model. Audit its implementation: the known exit-code bypass means the current verifier can return a false reward 1.
+Deterministic code that scores an attempt against required tests. It is not a language model. The first version paid on exit code and gave reward 1 to 30 of 32 exploit attempts; the current one runs the candidate in its own process (`env/score.py`).
 _Avoid_: Judge, grader, labeler, reward model
 
 **Reward**:

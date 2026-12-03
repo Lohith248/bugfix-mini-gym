@@ -133,7 +133,7 @@ def main() -> int:
             replies = generate(model, tok, [messages(v) for v in some], n=args.samples, temperature=TEMPERATURE,
                                seed=args.seed + i, max_new_tokens=MAX_NEW_TOKENS)
             flat = [(v, r) for v, group_ in zip(some, replies) for r in group_]
-            for (v, r), row in zip(flat, score([(v, r["text"]) for v, r in flat])):
+            for (_, r), row in zip(flat, score([(v, r["text"]) for v, r in flat])):
                 row.update(n_tokens=r["n_tokens"], truncated=r["truncated"])
                 rows.append(row)
                 f.write(json.dumps({**row, "text": r["text"]}) + "\n")

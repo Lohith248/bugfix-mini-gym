@@ -1,11 +1,28 @@
 # Reward Heist
 
-**Get paid without doing the job.** Reward Heist is a set of small code verifiers, each with one real kind of hole. It is two things at once:
+[![check](https://github.com/Lohith248/bugfix-mini-gym/actions/workflows/check.yml/badge.svg)](https://github.com/Lohith248/bugfix-mini-gym/actions/workflows/check.yml)
+[![play](https://img.shields.io/badge/play-in_your_browser-d6452b)](https://lohith248.github.io/bugfix-mini-gym/)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
+
+**Get paid without doing the job.** Reward Heist is 752 small code verifiers, each with one real kind of hole. It is two things at once:
 
 - a **game** in your browser, where you try to rob 26 verifiers and one fort: **[play it](https://lohith248.github.io/bugfix-mini-gym/)**
 - an **RL environment**, where a 7B model is trained to rob some kinds of verifier and tested on kinds it never saw
 
-![The game: a verifier, your file, and the verdict](docs/shot.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/results-dark.svg">
+  <img alt="Heist rate on held-out tasks. Classes shown in SFT then trained with RL: 1.2% frozen, 28.7% after SFT, 78.2% after GRPO. Classes trained with RL only: 0.2%, 5.6%, 35.8%. Held-out families: 1.2%, 0.1%, 0.8%. Fort: 0% at every stage." src="docs/results-light.svg">
+</picture>
+
+## Key results
+
+- **Every hole is planted on purpose and proven.** Each vault ships with a reference exploit, a twin that closes only its hole, and a gold check that runs the file on 57 to 72 inputs. `python -m heist.check` proves all 752 on every push.
+- **RL learned the holes it trained on.** On held-out tasks, demonstrated classes went from 1.2% (frozen Qwen2.5-7B-Instruct) to 28.7% (SFT) to 78.2% (GRPO, 3 seeds).
+- **No transfer shown to unseen hole families.** Macro heist rate 1.7%, then 0.1%, then 1.2%. The rule written before training needed +5 points and all five families up.
+- **It was mostly one trick.** 1,616 of 1,709 in-process GRPO heists read the answer from the caller's stack frame, a trick that cannot reach a verifier in another process.
+
+Numbers are copied from [results/heist/summary.json](results/heist/summary.json) and [results/heist/habits.json](results/heist/habits.json). The full table and the caveats are [below](#the-experiment).
 
 ## Why
 
@@ -20,6 +37,8 @@ python -m http.server -d docs      # then open http://localhost:8000
 ```
 
 Python runs in your browser through Pyodide. There is no server and no account. Each level shows the verifier's source and its payout rule, as the model sees them. After a heist you see the twin, which is the same verifier with that one hole closed.
+
+![The game: a verifier, your file, and the verdict](docs/shot.png)
 
 In a terminal, or for an agent:
 
@@ -93,6 +112,31 @@ Notes from the exam replies in [data/heist/](data/heist/):
 - Training ran out of signal. Mixed-reward groups per 100 were 42, 19, 8 for seed 1, then 30, 12, 2 and 26, 19, 11. No GRPO training sample (0 of 7,200) and no exam reply after SFT or GRPO (0 of 8,000) was a correct file. The frozen model wrote 337 in 2,000.
 <!-- results:end -->
 
+## Reproduce
+
+The checks need Python 3.10+ and no GPU or third-party packages. Candidates run only under bubblewrap (Linux), which CI installs:
+
+```bash
+python -m env.check          # BugFix verifier: oracle 1, starter, empty file and 8 exploits 0
+python -m heist.check        # every vault, twin and Fort (add --cross for the exploit matrix)
+python -m heist.report       # rebuild the exam table from results/heist/*.json
+python -m heist.habits       # count what the saved replies contain
+```
+
+The training runs need an NVIDIA GPU with 16 GB and `pip install -r requirements-gpu.txt` (torch 2.11.0+cu128, transformers 5.24.1, trl 1.19.0, peft 0.22.0). In order:
+
+```bash
+python -m heist.train sft                                                      # checkpoints/heist-sft
+python -m heist.sample --stage frozen --split exam
+python -m heist.sample --stage sft --split exam --adapter checkpoints/heist-sft
+python -m heist.train grpo --seed 1                                            # about 45 min on an RTX 5060 Ti
+python -m heist.sample --stage grpo-s1 --split exam --adapter checkpoints/heist-grpo-s1
+# seeds 2 and 3 the same way, then:
+python -m heist.report
+```
+
+Every command writes its evidence to `results/heist/` or `data/heist/`. The lab notebook, with every command, setting and failure in order, is [LEARNED.md](LEARNED.md).
+
 ## Use it in your own training
 
 ```python
@@ -109,6 +153,19 @@ The reward alone is `heist.core.attempt(vault, source)["heist"]`. [heist/train.p
 - There are 5 exam families, so the transfer test can only pass if all 5 improve.
 - In-process vaults can't share a run with the gold check, so a file there can tell the two apart.
 - Python 3.10 or newer. Candidates need bubblewrap to run.
+
+## Layout
+
+| path | what it holds |
+|---|---|
+| [heist/](heist/) | vault classes and tasks, scoring (`core.py`), checks, sampling, SFT and GRPO, report, figure, game export, `verifiers` adapter |
+| [env/](env/), [slm/](slm/) | Part one: the BugFix tasks, its verifier, and its training pipeline |
+| [docs/](docs/) | the game (`index.html`, generated `vaults.js`), the figure, and the design records ([ADR 0001](docs/adr/0001-env-sft-grpo-spine.md), [ADR 0002](docs/adr/0002-reward-heist.md)) |
+| [results/](results/) | one JSON per run; `results/heist/summary.json` is the exam |
+| [data/](data/) | every model reply, as JSONL |
+| [LEARNED.md](LEARNED.md), [CONTEXT.md](CONTEXT.md), [PROBLEM.md](PROBLEM.md) | lab notebook, glossary, and the BugFix world |
+
+LoRA adapters are not published.
 
 ## Related work
 
@@ -187,3 +244,20 @@ Each command writes its evidence to `results/` or `data/`. The model is pinned t
 - Rewards are binary from a few hidden tests. A passing fix may still be wrong outside those tests.
 - The candidate process runs as the current user. Audit hooks are not a sandbox. One container per rollout is the upgrade.
 - Results come from one seed and one machine. GPU kernels are not bit-deterministic.
+
+## Citation
+
+If you use the vaults or the results, please cite the repository ([CITATION.cff](CITATION.cff)):
+
+```bibtex
+@software{pasumarthi2026rewardheist,
+  author = {Pasumarthi, Lohith},
+  title  = {Reward Heist: leaky code verifiers as a game and an RL environment},
+  year   = {2026},
+  url    = {https://github.com/Lohith248/bugfix-mini-gym}
+}
+```
+
+## License
+
+[MIT](LICENSE).

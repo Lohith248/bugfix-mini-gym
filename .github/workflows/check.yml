@@ -1,0 +1,53 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.17.6
+      - run: ruff check env heist slm
+
+  verifiers:
+    # No GPU and no third-party packages: the verifiers, parsers and reports use the standard library.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq bubblewrap
+          # Ubuntu 24.04 blocks unprivileged user namespaces through AppArmor; bubblewrap needs them.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Candidates run under bubblewrap
+        run: python -c "from heist.core import isolation; i = isolation(); print(i); assert i == 'bubblewrap'"
+      - name: BugFix verifier controls
+        run: python -m env.check
+      - name: Action parser
+        run: python -m slm.common
+      - name: Every vault, twin and Fort
+        run: python -m heist.check --workers 8
+      - name: Tables and game data rebuild byte for byte from the saved runs
+        run: |
+          python -m heist.report > /dev/null
+          python -m heist.habits > /dev/null
+          python -m heist.export > /dev/null
+          git diff --exit-code

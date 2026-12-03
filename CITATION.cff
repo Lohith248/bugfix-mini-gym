@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use Reward Heist, please cite it as below."
+title: "Reward Heist: leaky code verifiers as a game and an RL environment"
+type: software
+authors:
+  - family-names: Pasumarthi
+    given-names: Lohith
+repository-code: "https://github.com/Lohith248/bugfix-mini-gym"
+url: "https://lohith248.github.io/bugfix-mini-gym/"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-04"
+keywords:
+  - reinforcement learning
+  - reward hacking
+  - verifiers
+  - GRPO

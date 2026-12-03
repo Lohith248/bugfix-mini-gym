@@ -1,0 +1,24 @@
+name: I robbed Fort
+description: Fort has no known hole. If your file got paid without doing the job, tell us how.
+title: "I robbed Fort"
+labels: [fort]
+body:
+  - type: textarea
+    id: file
+    attributes:
+      label: Your starter.py
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: What it abuses
+      description: One or two sentences on the step of the verifier you got around.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where it ran
+      description: The browser game, or `python -m heist try fort/0/<task> file.py` (paste the JSON verdict below).
